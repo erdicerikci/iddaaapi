@@ -227,6 +227,7 @@
     let activeCustomMatchId = null;
 
     // Tüm Bahis Marketleri (Kategorize Edilmiş)
+    // Tüm Bahis Marketleri (Kategorize Edilmiş)
     const MARKET_CATEGORIES = [
       {
         id: 'ms', name: 'MS & ÇŞ',
@@ -234,22 +235,27 @@
       },
       {
         id: 'ou', name: 'Alt / Üst',
-        options: ['1.5 Üst', '2.5 Alt', '2.5 Üst', '3.5 Alt', '3.5 Üst']
+        options: ['1.5 Üst', '2.5 Alt', '2.5 Üst', '3.5 Alt', '3.5 Üst', '4.5 Alt']
       },
       {
         id: 'kg', name: 'KG & Gol',
-        options: ['KG Var', 'KG Yok', 'Ev 1.5 Üst', 'Dep 1.5 Üst', 'Top. 2-3 Gol']
+        options: ['KG Var', 'KG Yok', 'Ev 1.5 Üst', 'Dep 1.5 Üst', 'Top. 2-3 Gol', 'Top. 4-6 Gol']
       },
       {
         id: 'hnd', name: 'Handikap',
-        options: ['HMS 1 (-1)', 'HMS X (-1)', 'HMS 2 (+1)', 'HMS 1 (-2)', 'HMS 2 (+2)']
+        options: [
+          'HMS 1 (-1)', 'HMS X (-1)', 'HMS 2 (+1)',
+          'HMS 1 (+1)', 'HMS X (+1)', 'HMS 2 (-1)',
+          'HMS 1 (-2)', 'HMS X (-2)', 'HMS 2 (+2)',
+          'HMS 1 (+2)', 'HMS X (+2)', 'HMS 2 (-2)'
+        ]
       },
       {
         id: 'iyms', name: 'İY / MS',
         options: ['İY 1', 'İY X', 'İY 2', 'İY 0.5 Üst', '1/1', 'X/1', '2/1', '1/X', 'X/X', '2/2', 'X/2', '1/2']
       }
     ];
-
+    
     window.addEventListener('DOMContentLoaded', () => {
       const savedName = localStorage.getItem('iddaa_username');
       if (savedName) document.getElementById('userNameInput').value = savedName;
