@@ -11,8 +11,8 @@
     body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; }
     .pick-btn { transition: all 0.15s ease; }
     .pick-btn.active { background-color: #10b981; color: #022c22; font-weight: 700; border-color: #34d399; transform: scale(1.03); }
+    .pick-btn.active .odd-badge { color: #022c22; font-weight: 800; }
     .tab-btn.active { border-bottom: 3px solid #10b981; color: #10b981; font-weight: 700; }
-    /* Scrollbar gizleme */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -140,7 +140,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
         <div class="flex justify-between items-center">
           <h2 class="font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> Görselden Bülten Çek (SS Yükle / Yapıştır)
+            <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> Görselden Bülten & Oran Çek
           </h2>
           <input type="password" id="adminPassInput" placeholder="Admin Şifresi (1234)" value="1234"
             class="w-36 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white">
@@ -151,7 +151,7 @@
           class="border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-950/60">
           <i class="fa-solid fa-image text-3xl text-emerald-400 mb-2"></i>
           <p class="text-sm font-semibold text-slate-200">Ekran Görüntüsünü Buraya Yapıştır (Ctrl+V)</p>
-          <p class="text-xs text-slate-400 mt-1">veya telefondan bülten görseli seçmek için dokun</p>
+          <p class="text-xs text-slate-400 mt-1">Takım isimleri, saatler ve görseldeki tüm oranlar otomatik çekilir</p>
           <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageFile(this.files[0])">
           <button type="button" onclick="document.getElementById('imageInput').click()"
             class="mt-3 bg-slate-800 hover:bg-slate-700 text-xs px-4 py-2 rounded-lg text-emerald-400 border border-slate-700">
@@ -159,32 +159,32 @@
           </button>
         </div>
 
-        <!-- Opsiyonel Gemini API Key (Kusursuz Görsel Okuma İçin) -->
-        <details class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs">
-          <summary class="cursor-pointer text-slate-400 font-semibold">
-            <i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Gelişmiş Görsel Okuma Ayarı (İsteğe Bağlı)
+        <!-- Gelişmiş Görsel Okuma Ayarı -->
+        <details class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs" open>
+          <summary class="cursor-pointer text-amber-400 font-semibold">
+            <i class="fa-solid fa-bolt mr-1"></i> Akıllı Sütun & Oran Okuma Ayarı (Gemini API)
           </summary>
           <div class="mt-2 space-y-2 text-slate-400">
-            <p>Varsayılan olarak tarayıcı içi OCR çalışır. Eğer karmaşık Nesine/Mackolik ekran görüntülerinde takım isimlerini %100 hatasız okumak istersen ücretsiz bir Gemini API anahtarı girebilirsin (tarayıcında saklanır):</p>
+            <p>Nesine/Mackolik tablolarındaki sütunları (MS 1-X-2, 2.5 Alt/Üst, KG, Handikap) şaşırmadan eşleştirmek için ücretsiz Gemini API anahtarını gir (tarayıcında saklanır):</p>
             <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." onchange="localStorage.setItem('gemini_key', this.value)"
               class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white">
           </div>
         </details>
 
-        <!-- OCR Durum ve Önizleme -->
+        <!-- OCR Durum -->
         <div id="ocrStatus" class="hidden bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-emerald-400 flex items-center gap-2">
           <i class="fa-solid fa-spinner fa-spin"></i> <span id="ocrStatusText">Görsel okunuyor...</span>
         </div>
 
-        <!-- Manuel / Düzenlenebilir Maç Listesi -->
+        <!-- Manuel / Düzenlenebilir Maç & Oran Listesi -->
         <div class="space-y-2">
           <div class="flex justify-between items-center">
-            <label class="text-xs font-semibold text-slate-300">Bültene Eklenecek Maçlar</label>
+            <label class="text-xs font-semibold text-slate-300">Bültene Eklenecek Maçlar & Oranlar</label>
             <button onclick="addEmptyMatchRow()" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 px-2.5 py-1 rounded">
               + Manuel Maç Ekle
             </button>
           </div>
-          <div id="adminMatchesList" class="space-y-2"></div>
+          <div id="adminMatchesList" class="space-y-3"></div>
         </div>
 
         <!-- Kaydet ve Sıfırla Butonları -->
@@ -205,7 +205,7 @@
   <div id="customPickModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-sm w-full p-4 space-y-3">
       <h3 class="font-bold text-white text-sm" id="modalMatchTitle">Özel Tahmin Gir</h3>
-      <p class="text-xs text-slate-400">Listede olmayan bir tahmin yaz (Örn: <i>Korner 9.5 Üst</i>, <i>Kırmızı Kart Var</i>, <i>Ev 2.5 Üst</i>):</p>
+      <p class="text-xs text-slate-400">Listede olmayan bir tahmin yaz (Örn: <i>Korner 9.5 Üst</i>, <i>Kırmızı Kart Var</i>):</p>
       <input type="text" id="customPickInput" placeholder="Tahmininiz..."
         class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
       <div class="flex justify-end gap-2">
@@ -222,12 +222,11 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxlJhnCz7VQOysHoaXhkgZE6auIpj3TzyO2lwArGJS4VAfPcKl3Sfri-OYPeHBKxNV_VQ/exec';
 
     let appData = { matches: [], predictions: [] };
-    let userSelections = {}; // { matchId: { pick: 'MS 1', isBanko: false, odd: '' } }
-    let couponDraft = []; // [{ matchId, matchName, pick, odd }]
+    let userSelections = {};
+    let couponDraft = [];
     let activeCustomMatchId = null;
 
-    // Tüm Bahis Marketleri (Kategorize Edilmiş)
-    // Tüm Bahis Marketleri (Kategorize Edilmiş)
+    // Tüm Bahis Marketleri (Tam Handikap ve İY/MS Dahil)
     const MARKET_CATEGORIES = [
       {
         id: 'ms', name: 'MS & ÇŞ',
@@ -255,7 +254,7 @@
         options: ['İY 1', 'İY X', 'İY 2', 'İY 0.5 Üst', '1/1', 'X/1', '2/1', '1/X', 'X/X', '2/2', 'X/2', '1/2']
       }
     ];
-    
+
     window.addEventListener('DOMContentLoaded', () => {
       const savedName = localStorage.getItem('iddaa_username');
       if (savedName) document.getElementById('userNameInput').value = savedName;
@@ -263,14 +262,12 @@
       const savedGeminiKey = localStorage.getItem('gemini_key');
       if (savedGeminiKey) document.getElementById('geminiApiKeyInput').value = savedGeminiKey;
 
-      // Ctrl+V ile ekran görüntüsü yapıştırma dinleyicisi
       window.addEventListener('paste', (e) => {
         if (document.getElementById('view-admin').classList.contains('hidden')) return;
         const items = (e.clipboardData || e.originalEvent.clipboardData).items;
         for (let item of items) {
           if (item.type.indexOf('image') !== -1) {
-            const blob = item.getAsFile();
-            handleImageFile(blob);
+            handleImageFile(item.getAsFile());
           }
         }
       });
@@ -293,16 +290,20 @@
 
     async function loadData() {
       if (SCRIPT_URL.includes('BURAYA_GOOGLE')) {
-        // Demo verisi (API henüz bağlanmadıysa önizleme için)
         appData = {
           matches: [
-            { id: 'M1', time: '20:00', home: 'Galatasaray', away: 'Fenerbahçe', odds: { 'MS 1': '2.10', 'MS X': '3.40', 'MS 2': '2.85', '2.5 Üst': '1.65', 'KG Var': '1.55' } },
-            { id: 'M2', time: '22:00', home: 'Real Madrid', away: 'Liverpool', odds: { 'MS 1': '1.95', 'MS X': '3.60', 'MS 2': '3.10', '2.5 Üst': '1.50', 'KG Var': '1.48' } }
+            {
+              id: 'M1', time: '20:00', home: 'Galatasaray', away: 'Fenerbahçe',
+              odds: { 'MS 1': '2.10', 'MS X': '3.40', 'MS 2': '2.85', '2.5 Alt': '2.05', '2.5 Üst': '1.65', 'KG Var': '1.55', 'HMS 1 (-1)': '3.80' }
+            },
+            {
+              id: 'M2', time: '22:00', home: 'Real Madrid', away: 'Liverpool',
+              odds: { 'MS 1': '1.95', 'MS X': '3.60', 'MS 2': '3.10', '2.5 Üst': '1.50', 'KG Var': '1.48', 'HMS 2 (-1)': '5.40' }
+            }
           ],
           predictions: [
             { user: 'Erdi', matchId: 'M1', pick: 'KG Var', isBanko: true, odd: '1.55' },
-            { user: 'Ahmet', matchId: 'M1', pick: 'KG Var', isBanko: false, odd: '1.55' },
-            { user: 'Mehmet', matchId: 'M1', pick: 'MS 1', isBanko: false, odd: '2.10' }
+            { user: 'Ahmet', matchId: 'M1', pick: 'KG Var', isBanko: false, odd: '1.55' }
           ]
         };
         updateUI();
@@ -328,7 +329,6 @@
       const uniqueUsers = [...new Set(appData.predictions.map(p => p.user))];
       document.getElementById('headerStats').textContent = `${appData.matches.length} Maç • ${uniqueUsers.length} Katılımcı`;
 
-      // Kayıtlı isimler dropdown
       const select = document.getElementById('existingUsersSelect');
       select.innerHTML = '<option value="">Kayıtlı İsimler...</option>';
       uniqueUsers.forEach(u => {
@@ -369,36 +369,42 @@
         const card = document.createElement('div');
         card.className = `bg-slate-900 border ${sel ? 'border-emerald-500/60' : 'border-slate-800'} rounded-xl p-4 shadow-md transition`;
 
-        // Kategori Sekmeleri HTML
-        let catTabsHtml = MARKET_CATEGORIES.map((cat, idx) => `
-          <button type="button" onclick="switchCardCategory('${match.id}', '${cat.id}')"
-            id="cattab-${match.id}-${cat.id}"
-            class="px-2.5 py-1 rounded-md text-xs whitespace-nowrap ${idx === 0 ? 'bg-slate-700 text-white font-semibold' : 'text-slate-400 hover:text-slate-200'}">
-            ${cat.name}
-          </button>
-        `).join('');
+        let catTabsHtml = MARKET_CATEGORIES.map((cat, idx) => {
+          // Bu kategoride oran çekilmiş en az 1 seçenek varsa küçük yeşil nokta göster
+          const hasCatOdds = cat.options.some(o => match.odds && match.odds[o]);
+          const dot = hasCatOdds ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 ml-1"></span>` : '';
+          return `
+            <button type="button" onclick="switchCardCategory('${match.id}', '${cat.id}')"
+              id="cattab-${match.id}-${cat.id}"
+              class="px-2.5 py-1 rounded-md text-xs whitespace-nowrap flex items-center ${idx === 0 ? 'bg-slate-700 text-white font-semibold' : 'text-slate-400 hover:text-slate-200'}">
+              ${cat.name}${dot}
+            </button>
+          `;
+        }).join('');
 
-        // Kategori Seçenekleri HTML
         let catPanelsHtml = MARKET_CATEGORIES.map((cat, idx) => {
           const btns = cat.options.map(opt => {
-            const oddVal = match.odds && match.odds[opt] ? `<span class="text-[10px] opacity-75 ml-1">(${match.odds[opt]})</span>` : '';
+            const rawOdd = match.odds && match.odds[opt] ? String(match.odds[opt]) : '';
+            const oddHtml = rawOdd
+              ? `<span class="odd-badge block text-[11px] font-mono text-amber-400 mt-0.5">${rawOdd}</span>`
+              : '';
             const isActive = sel && sel.pick === opt ? 'active' : '';
             return `
-              <button type="button" onclick="selectPick('${match.id}', '${opt}', '${match.odds?.[opt] || ''}')"
-                class="pick-btn ${isActive} bg-slate-950 hover:bg-slate-800 border border-slate-700/80 rounded-lg py-2 px-2.5 text-xs text-slate-200 text-center">
-                ${opt}${oddVal}
+              <button type="button" onclick="selectPick('${match.id}', '${opt}', '${rawOdd}')"
+                class="pick-btn ${isActive} bg-slate-950 hover:bg-slate-800 border border-slate-700/80 rounded-lg py-2 px-2 text-xs text-slate-200 text-center flex flex-col items-center justify-center">
+                <span>${opt}</span>
+                ${oddHtml}
               </button>
             `;
           }).join('');
 
           return `
-            <div id="catpanel-${match.id}-${cat.id}" class="${idx === 0 ? '' : 'hidden'} grid grid-cols-3 gap-2 pt-2">
+            <div id="catpanel-${match.id}-${cat.id}" class="${idx === 0 ? '' : 'hidden'} grid grid-cols-3 gap-2 pt-2.5">
               ${btns}
             </div>
           `;
         }).join('');
 
-        // Eğer kullanıcı özel bir tahmin girdiyse onu rozet olarak göster
         const customBadge = (sel && !MARKET_CATEGORIES.some(c => c.options.includes(sel.pick)))
           ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-xs font-semibold">Seçim: ${sel.pick}</span>`
           : '';
@@ -425,8 +431,7 @@
             </div>
           </div>
 
-          <!-- Market Kategorileri -->
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1 border-b border-slate-800">
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1.5 border-b border-slate-800">
             ${catTabsHtml}
             <button type="button" onclick="openCustomModal('${match.id}', '${match.home} - ${match.away}')"
               class="px-2.5 py-1 rounded-md text-xs whitespace-nowrap text-amber-400 hover:bg-slate-800 ml-auto">
@@ -571,10 +576,10 @@
       appData.matches.forEach(match => {
         const mPicks = appData.predictions.filter(p => p.matchId === match.id);
         
-        // Tahminleri grupla ve say
         const grouped = {};
         mPicks.forEach(p => {
-          if (!grouped[p.pick]) grouped[p.pick] = { count: 0, users: [], bankoCount: 0, odd: p.odd };
+          const matchOdd = p.odd || (match.odds && match.odds[p.pick]) || '';
+          if (!grouped[p.pick]) grouped[p.pick] = { count: 0, users: [], bankoCount: 0, odd: matchOdd };
           grouped[p.pick].count++;
           grouped[p.pick].users.push(p.isBanko ? `${p.user} ⭐` : p.user);
           if (p.isBanko) grouped[p.pick].bankoCount++;
@@ -589,11 +594,13 @@
           rowsHtml = sortedPicks.map(([pickName, info], idx) => {
             const pct = Math.round((info.count / mPicks.length) * 100);
             const isTop = idx === 0 && info.count > 1;
+            const oddBadge = info.odd ? `<span class="text-xs font-mono text-amber-400">@${info.odd}</span>` : '';
             return `
               <div class="bg-slate-950 border ${isTop ? 'border-emerald-500/50' : 'border-slate-800'} rounded-lg p-2.5 flex items-center justify-between gap-2">
                 <div class="flex-1">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center flex-wrap gap-2">
                     <span class="font-bold text-sm ${isTop ? 'text-emerald-400' : 'text-white'}">${pickName}</span>
+                    ${oddBadge}
                     <span class="text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-semibold">${info.count} Kişi (%${pct})</span>
                     ${info.bankoCount > 0 ? `<span class="text-[11px] text-amber-400"><i class="fa-solid fa-star"></i> x${info.bankoCount}</span>` : ''}
                   </div>
@@ -622,7 +629,6 @@
     }
 
     function addToCoupon(matchId, matchName, pick, odd) {
-      // Aynı maç varsa güncelle
       const existingIdx = couponDraft.findIndex(c => c.matchId === matchId);
       if (existingIdx > -1) {
         couponDraft[existingIdx] = { matchId, matchName, pick, odd };
@@ -662,7 +668,7 @@
             <div>
               <span class="text-slate-200 font-medium text-xs">${item.matchName}</span>
               <span class="ml-2 text-emerald-400 font-bold text-xs">[${item.pick}]</span>
-              ${item.odd ? `<span class="text-[11px] text-slate-400 ml-1">@${item.odd}</span>` : ''}
+              ${item.odd ? `<span class="text-[11px] font-mono text-amber-400 ml-1">@${item.odd}</span>` : ''}
             </div>
             <button onclick="removeFromCoupon(${idx})" class="text-slate-500 hover:text-red-400 text-xs px-1">
               <i class="fa-solid fa-trash"></i>
@@ -672,7 +678,7 @@
       }).join('');
 
       container.innerHTML = listHtml + (hasOdds ? `
-        <div class="text-right text-xs text-emerald-300 font-bold pt-1">
+        <div class="text-right text-xs text-amber-300 font-bold pt-1">
           Tahmini Toplam Oran: ${totalOdd.toFixed(2)}
         </div>
       ` : '');
@@ -715,7 +721,7 @@
     }
 
     // ==========================================
-    // ADMİN PANELİ & GÖRSELDEN OCR ÇEKME
+    // ADMİN PANELİ & GÖRSELDEN MAÇ + ORAN ÇEKME
     // ==========================================
     let adminDraftMatches = [];
 
@@ -727,19 +733,31 @@
       list.innerHTML = '';
 
       adminDraftMatches.forEach((m, idx) => {
+        const oddsObj = m.odds || {};
+        const oddsEntries = Object.entries(oddsObj);
+        const oddsSummary = oddsEntries.length > 0
+          ? oddsEntries.map(([k, v]) => `<span class="bg-slate-800 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-mono">${k}: ${v}</span>`).join(' ')
+          : '<span class="text-[10px] text-slate-500 italic">Oran bulunamadı (isteğe bağlı)</span>';
+
         const row = document.createElement('div');
-        row.className = 'grid grid-cols-12 gap-1.5 bg-slate-950 p-2 rounded-lg border border-slate-800 items-center';
+        row.className = 'bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-2';
         row.innerHTML = `
-          <input type="text" value="${m.time || ''}" placeholder="Saat" onchange="adminDraftMatches[${idx}].time = this.value"
-            class="col-span-2 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-center text-emerald-400">
-          <input type="text" value="${m.home || ''}" placeholder="Ev Sahibi" onchange="adminDraftMatches[${idx}].home = this.value"
-            class="col-span-4 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white">
-          <input type="text" value="${m.away || ''}" placeholder="Deplasman" onchange="adminDraftMatches[${idx}].away = this.value"
-            class="col-span-4 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white">
-          <button onclick="adminDraftMatches.splice(${idx}, 1); renderAdminMatches();"
-            class="col-span-2 text-red-400 hover:bg-red-950 py-1.5 rounded text-xs">
-            <i class="fa-solid fa-trash"></i>
-          </button>
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <input type="text" value="${m.time || ''}" placeholder="Saat" onchange="adminDraftMatches[${idx}].time = this.value"
+              class="col-span-2 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-center text-emerald-400">
+            <input type="text" value="${m.home || ''}" placeholder="Ev Sahibi" onchange="adminDraftMatches[${idx}].home = this.value"
+              class="col-span-4 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white">
+            <input type="text" value="${m.away || ''}" placeholder="Deplasman" onchange="adminDraftMatches[${idx}].away = this.value"
+              class="col-span-4 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-white">
+            <button onclick="adminDraftMatches.splice(${idx}, 1); renderAdminMatches();"
+              class="col-span-2 text-red-400 hover:bg-red-950 py-1.5 rounded text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-800/80">
+            <span class="text-[10px] text-slate-400 mr-1"><i class="fa-solid fa-coins text-amber-400"></i> Çekilen Oranlar:</span>
+            ${oddsSummary}
+          </div>
         `;
         list.appendChild(row);
       });
@@ -759,12 +777,38 @@
       const geminiKey = document.getElementById('geminiApiKeyInput').value.trim();
 
       if (geminiKey) {
-        // 1. SEÇENEK: GEMINI VISION API İLE KUSURSUZ OKUMA
-        statusText.textContent = 'Yapay zeka görseldeki maçları ve saatleri ayrıştırıyor...';
+        // 1. SEÇENEK: GEMINI VISION API İLE TAKIMLAR + TÜM ORANLARI ÇEKME
+        statusText.textContent = 'Yapay zeka görseldeki maçları, saatleri ve tüm oranları okuyor...';
         try {
           const base64Data = await fileToBase64(file);
-          const prompt = `Bu bir bahis/iddaa bülteni ekran görüntüsüdür. Görseldeki tüm futbol/basketbol maçlarını çıkar ve SADECE geçerli bir JSON dizisi döndür. Başka hiçbir açıklama yazma.
-          Format: [{"time": "20:00", "home": "Ev Sahibi Takım", "away": "Deplasman Takım"}]`;
+          const prompt = `Bu bir bahis/iddaa bülteni ekran görüntüsüdür (Nesine, Bilyoner, Misli, Mackolik vb.).
+Görseldeki tüm maçları ve tablo sütunlarında görünen tüm oranları çıkar.
+SADECE geçerli bir JSON dizisi döndür, markdown veya açıklama yazma.
+
+Oran anahtarları (odds keys) için SADECE şu standart isimleri kullan (görselde hangileri varsa onları ekle, olmayanları ekleme):
+- Maç Sonucu: "MS 1", "MS X", "MS 2"
+- Çifte Şans: "1-X ÇŞ", "1-2 ÇŞ", "X-2 ÇŞ"
+- Alt/Üst: "1.5 Üst", "2.5 Alt", "2.5 Üst", "3.5 Alt", "3.5 Üst", "4.5 Alt"
+- Karşılıklı Gol: "KG Var", "KG Yok"
+- Handikaplı Maç Sonucu: "HMS 1 (-1)", "HMS X (-1)", "HMS 2 (+1)", "HMS 1 (+1)", "HMS X (+1)", "HMS 2 (-1)", "HMS 1 (-2)", "HMS X (-2)", "HMS 2 (+2)", "HMS 1 (+2)", "HMS X (+2)", "HMS 2 (-2)"
+- İlk Yarı / Maç Sonucu: "İY 1", "İY X", "İY 2", "İY 0.5 Üst", "1/1", "X/1", "2/1", "1/X", "X/X", "2/2", "X/2", "1/2"
+
+İstenen JSON Formatı:
+[
+  {
+    "time": "20:00",
+    "home": "Ev Sahibi Takım",
+    "away": "Deplasman Takım",
+    "odds": {
+      "MS 1": "2.10",
+      "MS X": "3.20",
+      "MS 2": "2.85",
+      "2.5 Alt": "1.90",
+      "2.5 Üst": "1.65",
+      "KG Var": "1.55"
+    }
+  }
+]`;
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
             method: 'POST',
@@ -780,27 +824,39 @@
           });
 
           const data = await res.json();
+          if (data.error) throw new Error(data.error.message);
+          
           const rawText = data.candidates[0].content.parts[0].text;
           const cleanJson = rawText.replace(/```json|```/g, '').trim();
           const parsedMatches = JSON.parse(cleanJson);
 
+          let totalOddsCount = 0;
           parsedMatches.forEach((pm, i) => {
+            const cleanOdds = {};
+            if (pm.odds && typeof pm.odds === 'object') {
+              Object.entries(pm.odds).forEach(([k, v]) => {
+                if (v && String(v).trim() !== '-' && String(v).trim() !== '') {
+                  cleanOdds[k] = String(v).replace(',', '.');
+                  totalOddsCount++;
+                }
+              });
+            }
             adminDraftMatches.push({
               id: 'M' + Date.now() + '_' + i,
               time: pm.time || '',
               home: pm.home || '',
               away: pm.away || '',
-              odds: {}
+              odds: cleanOdds
             });
           });
           renderAdminMatches();
-          statusText.textContent = `Harika! ${parsedMatches.length} maç başarıyla eklendi.`;
+          statusText.textContent = `Süper! ${parsedMatches.length} maç ve toplam ${totalOddsCount} oran başarıyla çekildi.`;
         } catch (err) {
           statusText.textContent = 'AI Okuma Hatası: ' + err.message;
         }
       } else {
-        // 2. SEÇENEK: TARAYICI İÇİ ÜCRETSİZ OCR (TESSERACT.JS)
-        statusText.textContent = 'Görsel taranıyor (Tarayıcı içi OCR)...';
+        // 2. SEÇENEK: TARAYICI İÇİ ÜCRETSİZ OCR (TESSERACT.JS) + SATIR İÇİ ORAN YAKALAYICI
+        statusText.textContent = 'Görsel taranıyor ve satırdaki oranlar ayrıştırılıyor...';
         try {
           const worker = await Tesseract.createWorker('tur');
           const ret = await worker.recognize(file);
@@ -810,10 +866,24 @@
           let added = 0;
 
           lines.forEach((line, idx) => {
-            // "Takım A - Takım B" veya "Takım A vs Takım B" kalıplarını yakala
             const timeMatch = line.match(/(\d{2}:\d{2})/);
             const time = timeMatch ? timeMatch[1] : '';
-            let cleanLine = line.replace(/\d{2}:\d{2}/g, '').replace(/[0-9.,]+/g, '').trim();
+
+            // Satırdaki ondalıklı bahis oranlarını yakala (Örn: 1.85, 3,40)
+            const oddMatches = line.match(/\b\d{1,2}[.,]\d{2}\b/g) || [];
+            const cleanOddsList = oddMatches.map(o => o.replace(',', '.'));
+            const oddsObj = {};
+            const defaultOrder = ['MS 1', 'MS X', 'MS 2', '2.5 Alt', '2.5 Üst', 'KG Var', 'KG Yok'];
+            cleanOddsList.forEach((val, oIdx) => {
+              if (defaultOrder[oIdx]) oddsObj[defaultOrder[oIdx]] = val;
+            });
+
+            // Saat ve oranları temizleyip takım isimlerini al
+            let cleanLine = line
+              .replace(/\d{2}:\d{2}/g, '')
+              .replace(/\b\d{1,2}[.,]\d{2}\b/g, '')
+              .replace(/\b\d+\b/g, '')
+              .trim();
 
             if (cleanLine.includes('-')) {
               const parts = cleanLine.split('-').map(p => p.trim()).filter(p => p.length > 2);
@@ -823,27 +893,15 @@
                   time: time,
                   home: parts[0],
                   away: parts[1],
-                  odds: {}
+                  odds: oddsObj
                 });
                 added++;
               }
             }
           });
 
-          if (added === 0) {
-            // Tire bulunamazsa ardışık iki satırı Ev-Deplasman olarak öner
-            for (let i = 0; i < lines.length - 1; i += 2) {
-              const t1 = lines[i].replace(/[0-9:.,-]+/g, '').trim();
-              const t2 = lines[i + 1].replace(/[0-9:.,-]+/g, '').trim();
-              if (t1.length > 2 && t2.length > 2) {
-                adminDraftMatches.push({ id: 'M' + Date.now() + '_' + i, time: '', home: t1, away: t2, odds: {} });
-                added++;
-              }
-            }
-          }
-
           renderAdminMatches();
-          statusText.textContent = `${added} maç taslağa eklendi. Gerekirse isimleri aşağıdan düzeltebilirsin.`;
+          statusText.textContent = `${added} maç ve satır oranları çekildi. Sütun kayması olmaması için yukarıdan Gemini API anahtarı girmen önerilir.`;
         } catch (err) {
           statusText.textContent = 'OCR Hatası: ' + err.message;
         }
@@ -871,7 +929,7 @@
         appData.matches = validMatches;
         updateUI();
         switchTab('predict');
-        alert('Demo modunda bülten güncellendi!');
+        alert('Demo modunda bülten ve oranlar güncellendi!');
         return;
       }
 
@@ -882,7 +940,7 @@
         });
         const json = await res.json();
         if (json.status === 'success') {
-          alert('Bülten yayınlandı! Şimdi linki WhatsApp grubuna atabilirsin.');
+          alert('Bülten ve oranlar yayınlandı! Şimdi linki WhatsApp grubuna atabilirsin.');
           await loadData();
           switchTab('predict');
         } else {
